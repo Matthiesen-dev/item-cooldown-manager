@@ -24,6 +24,10 @@ Server-side multi-loader (Fabric + NeoForge) mod for managing configurable item 
 - [Fabric API](https://modrinth.com/mod/fabric-api) (Fabric only)
 - [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) (Fabric only)
 
+### Optional Dependencies
+
+- [LuckPerms](https://modrinth.com/mod/luckperms)
+
 ## Docs
 
 Documentation for this mod can be found at [mods.matthiesen.dev](https://mods.matthiesen.dev/item-cooldown-manager/)
