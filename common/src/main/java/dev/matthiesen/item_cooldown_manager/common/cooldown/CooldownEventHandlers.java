@@ -30,11 +30,11 @@ public final class CooldownEventHandlers {
         Map<String, Long> playerCooldowns = ACTIVE_COOLDOWNS.computeIfAbsent(event.player().getUUID(), ignored -> new ConcurrentHashMap<>());
         long expiresAt = playerCooldowns.getOrDefault(cooldownRule.key(), 0L);
         if (expiresAt > now) {
-            Component message = ModMessages.parse(
-                    ItemCooldownManagerConfig.MESSAGES_CONFIG.onCooldown.get(),
-                    Map.of("%item%", cooldownRule.key())
-            );
             if (ItemCooldownManagerConfig.COMMON_CONFIG.showActionBarMessages.getAsBoolean()) {
+                Component message = ModMessages.parse(
+                        ItemCooldownManagerConfig.MESSAGES_CONFIG.onCooldown.get(),
+                        Map.of("%item%", cooldownRule.key())
+                );
                 event.player().displayClientMessage(message, true);
             }
             return InteractionResult.FAIL;
