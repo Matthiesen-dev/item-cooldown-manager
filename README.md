@@ -1,17 +1,14 @@
-# template-cobblemon-sidemod
+# item-cooldown-manager
 
 <div>
   <img src="https://mods.matthiesen.dev/badges/matthiesenCore.svg" alt="Matthiesen Core">
-  <img src="https://mods.matthiesen.dev/badges/cobblemon.svg" alt="Cobblemon">
 </div>
 
-Template for a Cobblemon side mod. This template includes the necessary setup for a mod that depends on the Matthiesen Core and Cobblemon, 
-but does not include any specific functionality. You can use this as a starting point for creating your own Cobblemon side mod.
+TODO
 
 ## Requirements
 
 - [Matthiesen Core](https://modrinth.com/mod/matthiesen-core)
-- [Cobblemon](https://modrinth.com/mod/cobblemon)
 - [Fabric API](https://modrinth.com/mod/fabric-api) (Fabric only)
 - [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) (Fabric only)
 
@@ -21,9 +18,9 @@ Documentation for this mod can be found at [mods.matthiesen.dev](https://mods.ma
 
 ## Version Compatibility
 
-| Minecraft Version | Matthiesen Core Version | Cobblemon Version | Mod Version |
-|-------------------|-------------------------|-------------------|-------------|
-| 1.21.1            | 2.0.0+                  | 1.8.4+            | 1.x.x       |
+| Minecraft Version | Matthiesen Core Version | Mod Version |
+|-------------------|-------------------------|-------------|
+| 1.21.1            | 2.0.0+                  | 1.x.x       |
 
 ## FastStats Metrics
 

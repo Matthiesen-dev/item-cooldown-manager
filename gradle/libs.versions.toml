@@ -9,7 +9,6 @@ fabric-api = "0.116.6+1.21.1"
 fabric-kotlin = "1.13.6+kotlin.2.2.20"
 neoforge = "21.1.234"
 kotlin-for-forge = "5.10.0"
-cobblemon = "1.8.4+1.21.1"
 junit = "5.1.0"
 publish = "0.35.0"
 matthiesen_core = "2.0.0"
@@ -17,6 +16,10 @@ sponge-mixin = "0.8.5"
 forge-config-api-port = "21.1.6"
 faststats = "0.31.0-pre4"
 faststats-mc = "0.31.0-pre4+mc1.21.1"
+fabric-permissions-api = "0.3.1"
+luckperms = "5.4"
+luckperms-fabric = "6h9SnsZu" # v5.4.150 Fabric (https://modrinth.com/plugin/luckperms/version/v5.4.150-fabric)
+luckperms-neoforge = "dKAPoPGd" # v5.4.150 NeoForge (https://modrinth.com/plugin/luckperms/version/v5.4.150-neoforge)
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
@@ -36,9 +39,6 @@ fabric-api = { group = "net.fabricmc.fabric-api", name = "fabric-api", version.r
 fabric-language-kotlin = { group = "net.fabricmc", name = "fabric-language-kotlin", version.ref = "fabric-kotlin" }
 neoforge = { group = "net.neoforged", name = "neoforge", version.ref = "neoforge" }
 kotlinforforge = { group = "thedarkcolour", name = "kotlinforforge-neoforge", version.ref = "kotlin-for-forge" }
-cobblemon-common = { group = "com.cobblemon", name = "mod", version.ref = "cobblemon" }
-cobblemon-fabric = { group = "com.cobblemon", name = "fabric", version.ref = "cobblemon" }
-cobblemon-neoforge = { group = "com.cobblemon", name = "neoforge", version.ref = "cobblemon" }
 junit-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junit" }
 junit-engine = { group = "org.junit.jupiter", name = "junit-jupiter-engine", version.ref = "junit" }
 matthiesen-core-common = { group = "dev.matthiesen", name = "matthiesen-core-common", version.ref = "matthiesen_core" }
@@ -50,24 +50,28 @@ forge-config-api-port-fabric = { group = "fuzs.forgeconfigapiport", name = "forg
 faststats-core = { group = "dev.faststats.metrics", name = "core", version.ref = "faststats" }
 faststats-fabric = { group = "dev.faststats.metrics", name = "fabric", version.ref = "faststats-mc" }
 faststats-neoforge = { group = "dev.faststats.metrics", name = "neoforge", version.ref = "faststats-mc" }
+fabric-permissions-api = { group = "me.lucko", name = "fabric-permissions-api", version.ref = "fabric-permissions-api" }
+luckperms-api = { group = "net.luckperms", name = "api", version.ref = "luckperms" }
+luckperms-fabric = { group = "maven.modrinth", name = "luckperms", version.ref = "luckperms-fabric" }
+luckperms-neoforge = { group = "maven.modrinth", name = "luckperms", version.ref = "luckperms-neoforge" }
 
 [bundles]
-commonCompileOnly = ["sponge-mixin", "forge-config-api-port-common"]
+commonCompileOnly = ["sponge-mixin", "forge-config-api-port-common", "luckperms-api"]
 commonImplementation = ["faststats-core"]
 commonModCompileOnly = []
 commonModImplementation = []
-commonModImplementationNoTransitive = ["cobblemon-common", "matthiesen-core-common"]
+commonModImplementationNoTransitive = ["matthiesen-core-common"]
 
 fabricCompileOnly = []
 fabricImplementation = []
-fabricModCompileOnly = []
+fabricModCompileOnly = ["fabric-permissions-api", "luckperms-fabric"]
 fabricModRuntimeOnly = ["forge-config-api-port-fabric", "faststats-fabric"]
 fabricModImplementation = ["fabric-loader", "fabric-api", "fabric-language-kotlin"]
-fabricModImplementationNoTransitive = ["cobblemon-fabric", "matthiesen-core-fabric"]
+fabricModImplementationNoTransitive = ["matthiesen-core-fabric"]
 
 neoforgeCompileOnly = []
 neoforgeImplementation = []
-neoforgeModCompileOnly = []
+neoforgeModCompileOnly = ["luckperms-neoforge"]
 neoforgeModRuntimeOnly = ["faststats-neoforge"]
 neoforgeModImplementation = []
-neoforgeModImplementationNoTransitive = ["cobblemon-neoforge", "matthiesen-core-neoforge"]
+neoforgeModImplementationNoTransitive = ["matthiesen-core-neoforge"]
