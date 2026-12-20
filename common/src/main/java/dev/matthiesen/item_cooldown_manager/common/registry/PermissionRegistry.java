@@ -26,7 +26,9 @@ public final class PermissionRegistry {
             ItemCooldownManagerConfig.PERMISSIONS_CONFIG.admin.get()
     );
 
-    public static void init() {}
+    public static void init(ItemCooldownManagerCommon instance) {
+        instance.createInfoLog("Registered permissions");
+    }
 
     public static boolean checkPermission(CommandSourceStack source, Permission permission) {
         return ItemCooldownManagerCommon.INSTANCE.getPermissionsManager().getPermissionValidator().hasPermission(source, permission);

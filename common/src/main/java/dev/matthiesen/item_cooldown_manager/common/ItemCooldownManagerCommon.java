@@ -33,11 +33,11 @@ public final class ItemCooldownManagerCommon extends AbstractCommonMod {
         registerModConfig(MOD_ID, ModConfigType.STARTUP, ItemCooldownManagerConfig.MESSAGES_SPEC, modConfigPath("messages"));
         registerModConfig(MOD_ID, ModConfigType.SERVER, ItemCooldownManagerConfig.COMMON_SPEC, modConfigPath("common"));
 
-        PermissionRegistry.init();
-        CommandRegistry.init(this);
-        EventRegistry.init();
+        PermissionRegistry.init(INSTANCE);
+        CommandRegistry.init(INSTANCE);
+        EventRegistry.init(INSTANCE);
 
-        createInfoLog("Initialized");
+        createInfoLog("Initialized " + MOD_NAME);
     }
 
     /**
