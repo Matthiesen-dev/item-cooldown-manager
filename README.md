@@ -4,7 +4,19 @@
   <img src="https://mods.matthiesen.dev/badges/matthiesenCore.svg" alt="Matthiesen Core">
 </div>
 
-TODO
+Server-side multi-loader (Fabric + NeoForge) mod for managing configurable item cooldowns.
+
+## Features
+
+- Config-backed cooldowns (`common.toml`) in `namespace:item=seconds` format
+- LuckPerms meta integration for per-player overrides and multipliers
+- In-game server GUI for browsing, adding, removing, and editing cooldown entries
+- Commands:
+  - `/set-cooldowns <item> <seconds>`
+  - `/get-cooldowns <item>`
+  - `/reset-cooldowns <item|all>`
+  - `/item-cooldowns` (opens GUI for players with admin permission)
+  - `/item-cooldowns reload`
 
 ## Requirements
 

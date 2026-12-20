@@ -20,7 +20,7 @@ public final class PermissionsConfig {
                 .defineEnum("resetCooldowns", PermissionLevel.ALL_COMMANDS);
         setCooldowns = builder.comment("Permission level required to use the /set-cooldowns command")
                 .defineEnum("setCooldowns", PermissionLevel.ALL_COMMANDS);
-        admin = builder.comment("Permission level required to use the /admin command")
+        admin = builder.comment("Permission level required to use the /item-cooldowns command")
                 .defineEnum("admin", PermissionLevel.ALL_COMMANDS);
 
         builder.pop();

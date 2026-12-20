@@ -16,7 +16,7 @@
       }
     }
   },
-  "environment": "*",
+  "environment": "server",
   "entrypoints": {
     "main": [
       "dev.matthiesen.item_cooldown_manager.fabric.ItemCooldownManagerFabric"
