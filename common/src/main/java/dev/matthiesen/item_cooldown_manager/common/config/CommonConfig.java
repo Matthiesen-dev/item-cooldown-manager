@@ -16,11 +16,17 @@ public final class CommonConfig {
                 .push("common");
 
         itemCooldowns = builder.comment(
-                        "Item cooldown definitions in the format namespace:item=seconds.",
-                        "Example: minecraft:ender_pearl=15")
+                        "Item cooldown definitions in the format item_definition=seconds.",
+                        "Examples: minecraft:ender_pearl=15",
+                        "          minecraft:diamond_sword[minecraft:damage=5,minecraft:unbreakable={}]=30")
                 .defineListAllowEmpty(
                         List.of("itemCooldowns"),
-                        List.of("minecraft:ender_pearl=15", "minecraft:chorus_fruit=10", "minecraft:trident=8"),
+                        List.of(
+                                "minecraft:ender_pearl=15",
+                                "minecraft:chorus_fruit=10",
+                                "minecraft:trident=8",
+                                "minecraft:diamond_sword[minecraft:damage=5,minecraft:unbreakable={}]=30"
+                        ),
                         null,
                         value -> value instanceof String
                 );

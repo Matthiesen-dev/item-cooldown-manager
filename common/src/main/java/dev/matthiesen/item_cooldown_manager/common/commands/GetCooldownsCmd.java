@@ -14,7 +14,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
@@ -38,24 +37,24 @@ public final class GetCooldownsCmd implements CoreCommand {
 
     private int getCooldownAction(CommandContext<CommandSourceStack> context) {
         String itemRaw = StringArgumentType.getString(context, "item");
-        ResourceLocation itemId = CooldownManager.normalizeItem(itemRaw);
-        if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
+        String itemKey = CooldownManager.normalizeItemKey(itemRaw);
+        if (itemKey == null) {
             sendFailure(context.getSource(), ItemCooldownManagerConfig.MESSAGES_CONFIG.badItem.get(), Map.of("%item%", itemRaw));
             return 0;
         }
 
-        Integer seconds = CooldownManager.INSTANCE.getCooldown(itemId);
+        Integer seconds = CooldownManager.INSTANCE.getCooldownExact(itemKey);
         if (seconds == null) {
             context.getSource().sendSystemMessage(ModMessages.parse(
                     ItemCooldownManagerConfig.MESSAGES_CONFIG.getNone.get(),
-                    Map.of("%item%", itemId.toString())
+                    Map.of("%item%", itemKey)
             ));
             return 1;
         }
 
         context.getSource().sendSystemMessage(ModMessages.parse(
                 ItemCooldownManagerConfig.MESSAGES_CONFIG.getSuccess.get(),
-                Map.of("%item%", itemId.toString(), "%seconds%", String.valueOf(seconds))
+                Map.of("%item%", itemKey, "%seconds%", String.valueOf(seconds))
         ));
         return 1;
     }

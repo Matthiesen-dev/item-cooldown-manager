@@ -3,7 +3,6 @@ package dev.matthiesen.item_cooldown_manager.common.menu;
 import dev.matthiesen.matthiesen_core.common.utility.item.ItemBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -56,20 +55,22 @@ public final class CooldownMenuItems {
         );
     }
 
-    public static ItemStack cooldownEntry(Item item, ResourceLocation itemId, int seconds) {
+    public static ItemStack cooldownEntry(ItemStack stack, String itemKey, int seconds) {
+        Item item = stack.isEmpty() ? Items.BARRIER : stack.getItem();
         return builder(
                 item,
-                Component.literal(itemId.toString()).withStyle(ChatFormatting.AQUA),
+                Component.literal(itemKey).withStyle(ChatFormatting.AQUA),
                 Component.literal("Cooldown: " + seconds + "s").withStyle(ChatFormatting.YELLOW),
                 Component.literal("Left Click: Edit"),
                 Component.literal("Right Click: Remove").withStyle(ChatFormatting.RED)
         );
     }
 
-    public static ItemStack editorCurrent(Item item, ResourceLocation itemId, int seconds) {
+    public static ItemStack editorCurrent(ItemStack stack, String itemKey, int seconds) {
+        Item item = stack.isEmpty() ? Items.BARRIER : stack.getItem();
         return builder(
                 item,
-                Component.literal("Editing " + itemId).withStyle(ChatFormatting.AQUA),
+                Component.literal("Editing " + itemKey).withStyle(ChatFormatting.AQUA),
                 Component.literal("Current cooldown: " + seconds + "s").withStyle(ChatFormatting.YELLOW),
                 Component.literal("Use the buttons below to adjust.")
         );

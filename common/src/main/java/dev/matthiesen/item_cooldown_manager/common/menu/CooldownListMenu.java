@@ -7,12 +7,10 @@ import dev.matthiesen.matthiesen_core.common.api.server_menu.button.Button;
 import dev.matthiesen.matthiesen_core.common.api.server_menu.button.ButtonClick;
 import dev.matthiesen.matthiesen_core.common.api.server_menu.button.ServerButton;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +28,7 @@ public final class CooldownListMenu extends PaginatedCooldownScreen {
     protected List<Button> contentButtons() {
         List<Button> buttons = new ArrayList<>();
         CooldownManager.INSTANCE.snapshot().entrySet().stream()
-                .sorted(Comparator.comparing(entry -> entry.getKey().toString()))
+                .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> buttons.add(entryButton(entry.getKey(), entry.getValue())));
         return buttons;
     }
@@ -46,14 +44,14 @@ public final class CooldownListMenu extends PaginatedCooldownScreen {
                         return;
                     }
 
-                    ResourceLocation itemId = CooldownManager.itemId(stack.getItem());
-                    int existing = CooldownManager.INSTANCE.getCooldown(itemId) == null ? 10 : CooldownManager.INSTANCE.getCooldown(itemId);
-                    CooldownManager.INSTANCE.setCooldown(itemId, existing);
+                    String itemKey = CooldownManager.itemKey(stack);
+                    int existing = CooldownManager.INSTANCE.getCooldownExact(itemKey) == null ? 10 : CooldownManager.INSTANCE.getCooldownExact(itemKey);
+                    CooldownManager.INSTANCE.setCooldown(itemKey, existing);
                     action.getPlayer().sendSystemMessage(ModMessages.parse(
                             ItemCooldownManagerConfig.MESSAGES_CONFIG.guiAddedOrUpdated.get(),
-                            Map.of("%item%", itemId.toString())
+                            Map.of("%item%", itemKey)
                     ));
-                    new CooldownEditorMenu(action.getPlayer(), itemId).open();
+                    new CooldownEditorMenu(action.getPlayer(), itemKey).open();
                 })
                 .build();
     }
@@ -70,24 +68,25 @@ public final class CooldownListMenu extends PaginatedCooldownScreen {
                 .build();
     }
 
-    private Button entryButton(ResourceLocation itemId, int seconds) {
+    private Button entryButton(String itemKey, int seconds) {
+        ItemStack preview = CooldownManager.parseItemStack(itemKey);
         return ServerButton.builder()
                 .display(CooldownMenuItems.cooldownEntry(
-                        net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId),
-                        itemId,
+                        preview,
+                        itemKey,
                         seconds
                 ))
                 .onClick(action -> {
                     if (action.getClickType() == ButtonClick.RIGHT_CLICK || action.getClickType() == ButtonClick.SHIFT_RIGHT_CLICK) {
-                        CooldownManager.INSTANCE.removeCooldown(itemId);
+                        CooldownManager.INSTANCE.removeCooldown(itemKey);
                         action.getPlayer().sendSystemMessage(ModMessages.parse(
                                 ItemCooldownManagerConfig.MESSAGES_CONFIG.guiRemoved.get(),
-                                Map.of("%item%", itemId.toString())
+                                Map.of("%item%", itemKey)
                         ));
                         new CooldownListMenu(action.getPlayer()).open();
                         return;
                     }
-                    new CooldownEditorMenu(action.getPlayer(), itemId).open();
+                    new CooldownEditorMenu(action.getPlayer(), itemKey).open();
                 })
                 .build();
     }

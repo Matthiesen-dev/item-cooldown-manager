@@ -13,8 +13,6 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +29,7 @@ public final class ResetCooldownsCmd implements CoreCommand {
                         .suggests((commandContext, builder) -> {
                             List<String> options = new ArrayList<>();
                             options.add("all");
-                            CooldownManager.INSTANCE.snapshot().keySet().stream().map(ResourceLocation::toString).forEach(options::add);
+                            options.addAll(CooldownManager.INSTANCE.snapshot().keySet());
                             return SharedSuggestionProvider.suggest(options, builder);
                         })
                         .executes(this::resetCooldownAction))
@@ -51,24 +49,24 @@ public final class ResetCooldownsCmd implements CoreCommand {
             return 1;
         }
 
-        ResourceLocation itemId = CooldownManager.normalizeItem(itemRaw);
-        if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
+        String itemKey = CooldownManager.normalizeItemKey(itemRaw);
+        if (itemKey == null) {
             sendFailure(context.getSource(), ItemCooldownManagerConfig.MESSAGES_CONFIG.badItem.get(), Map.of("%item%", itemRaw));
             return 0;
         }
 
-        boolean removed = CooldownManager.INSTANCE.removeCooldown(itemId);
+        boolean removed = CooldownManager.INSTANCE.removeCooldown(itemKey);
         if (!removed) {
             context.getSource().sendSystemMessage(ModMessages.parse(
                     ItemCooldownManagerConfig.MESSAGES_CONFIG.getNone.get(),
-                    Map.of("%item%", itemId.toString())
+                    Map.of("%item%", itemKey)
             ));
             return 1;
         }
 
         context.getSource().sendSystemMessage(ModMessages.parse(
                 ItemCooldownManagerConfig.MESSAGES_CONFIG.resetOne.get(),
-                Map.of("%item%", itemId.toString())
+                Map.of("%item%", itemKey)
         ));
         return 1;
     }

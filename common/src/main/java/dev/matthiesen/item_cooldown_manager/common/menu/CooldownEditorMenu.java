@@ -11,10 +11,9 @@ import dev.matthiesen.matthiesen_core.common.api.server_menu.page.ServerPage;
 import dev.matthiesen.matthiesen_core.common.api.server_menu.template.types.ChestTemplate;
 import dev.matthiesen.matthiesen_core.common.utility.SoundsPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
 
@@ -29,11 +28,11 @@ public final class CooldownEditorMenu {
     private static final int CLOSE_SLOT = 49;
 
     private final ServerPlayer player;
-    private final ResourceLocation itemId;
+    private final String itemKey;
 
-    public CooldownEditorMenu(ServerPlayer player, ResourceLocation itemId) {
+    public CooldownEditorMenu(ServerPlayer player, String itemKey) {
         this.player = player;
-        this.itemId = itemId;
+        this.itemKey = itemKey;
     }
 
     public void open() {
@@ -42,18 +41,18 @@ public final class CooldownEditorMenu {
             return;
         }
 
-        Integer cooldown = CooldownManager.INSTANCE.getCooldown(itemId);
+        Integer cooldown = CooldownManager.INSTANCE.getCooldownExact(itemKey);
         if (cooldown == null) {
             new CooldownListMenu(player).open();
             return;
         }
 
-        Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId);
+        ItemStack preview = CooldownManager.parseItemStack(itemKey);
         Button frame = ServerButton.builder().display(CooldownMenuItems.background()).build();
 
         ChestTemplate template = ChestTemplate.builder(6)
                 .fill(frame)
-                .set(ITEM_SLOT, ServerButton.builder().display(CooldownMenuItems.editorCurrent(item, itemId, cooldown)).build())
+                .set(ITEM_SLOT, ServerButton.builder().display(CooldownMenuItems.editorCurrent(preview, itemKey, cooldown)).build())
                 .set(DECREASE_ONE_SLOT, adjustButton(-1))
                 .set(DECREASE_TEN_SLOT, adjustButton(-10))
                 .set(INCREASE_ONE_SLOT, adjustButton(1))
@@ -77,14 +76,14 @@ public final class CooldownEditorMenu {
         return ServerButton.builder()
                 .display(delta > 0 ? CooldownMenuItems.editorIncrease(magnitude) : CooldownMenuItems.editorDecrease(magnitude))
                 .onClick(action -> {
-                    Integer current = CooldownManager.INSTANCE.getCooldown(itemId);
+                    Integer current = CooldownManager.INSTANCE.getCooldownExact(itemKey);
                     if (current == null) {
                         new CooldownListMenu(action.getPlayer()).open();
                         return;
                     }
                     int next = Math.max(0, current + delta);
-                    CooldownManager.INSTANCE.setCooldown(itemId, next);
-                    new CooldownEditorMenu(action.getPlayer(), itemId).open();
+                    CooldownManager.INSTANCE.setCooldown(itemKey, next);
+                    new CooldownEditorMenu(action.getPlayer(), itemKey).open();
                 })
                 .build();
     }
@@ -93,10 +92,10 @@ public final class CooldownEditorMenu {
         return ServerButton.builder()
                 .display(CooldownMenuItems.editorRemove())
                 .onClick(action -> {
-                    CooldownManager.INSTANCE.removeCooldown(itemId);
+                    CooldownManager.INSTANCE.removeCooldown(itemKey);
                     action.getPlayer().sendSystemMessage(ModMessages.parse(
                             ItemCooldownManagerConfig.MESSAGES_CONFIG.guiRemoved.get(),
-                            Map.of("%item%", itemId.toString())
+                            Map.of("%item%", itemKey)
                     ));
                     new CooldownListMenu(action.getPlayer()).open();
                 })

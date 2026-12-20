@@ -8,9 +8,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class CooldownManager {
     public static final CooldownManager INSTANCE = new CooldownManager();
 
-    private final Map<ResourceLocation, Integer> cooldowns = new ConcurrentHashMap<>();
+    private final Map<String, Integer> cooldowns = new ConcurrentHashMap<>();
     private MetaSource metaSource;
 
     private CooldownManager() {}
@@ -28,10 +29,6 @@ public final class CooldownManager {
     public void initialize() {
         metaSource = ItemCooldownManagerCommon.INSTANCE.luckPerms();
         reload();
-    }
-
-    public void test() {
-        Item diamondSwordItem = ItemDecoder.stringToItem("minecraft:diamond_sword[minecraft:damage=5,minecraft:unbreakable={}]");
     }
 
     public void reload() {
@@ -42,13 +39,13 @@ public final class CooldownManager {
 
             int equalsIndex = line.indexOf('=');
             if (equalsIndex < 0 || equalsIndex == line.length() - 1) {
-                ItemCooldownManagerCommon.INSTANCE.createWarnLog("Skipping invalid cooldown entry '" + line + "'. Expected format namespace:item=seconds.");
+                ItemCooldownManagerCommon.INSTANCE.createWarnLog("Skipping invalid cooldown entry '" + line + "'. Expected format item_definition=seconds.");
                 continue;
             }
 
-            ResourceLocation itemId = normalizeItem(line.substring(0, equalsIndex));
-            if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
-                ItemCooldownManagerCommon.INSTANCE.createWarnLog("Skipping cooldown with unknown item id '" + line.substring(0, equalsIndex) + "'.");
+            String itemKey = normalizeItemKey(line.substring(0, equalsIndex));
+            if (itemKey == null) {
+                ItemCooldownManagerCommon.INSTANCE.createWarnLog("Skipping cooldown with invalid item definition '" + line.substring(0, equalsIndex) + "'.");
                 continue;
             }
 
@@ -58,18 +55,31 @@ public final class CooldownManager {
                 continue;
             }
 
-            cooldowns.put(itemId, seconds);
+            cooldowns.put(itemKey, seconds);
         }
     }
 
-    public Integer getCooldown(ResourceLocation itemId) {
-        return cooldowns.get(itemId);
+    public CooldownRule getCooldown(ItemStack stack) {
+        String exactKey = itemKey(stack);
+        Integer exact = cooldowns.get(exactKey);
+        if (exact != null) {
+            return new CooldownRule(exactKey, exact);
+        }
+
+        String itemKey = itemKey(stack.getItem());
+        Integer fallback = cooldowns.get(itemKey);
+        if (fallback != null) {
+            return new CooldownRule(itemKey, fallback);
+        }
+
+        return null;
     }
 
-    public int getCooldownForPlayer(ServerPlayer player, ResourceLocation itemId, int defaultSeconds) {
+    public int getCooldownForPlayer(ServerPlayer player, ItemStack stack, int defaultSeconds) {
         int seconds = defaultSeconds;
         if (seconds <= 0 || metaSource == null) return Math.max(0, seconds);
 
+        ResourceLocation itemId = itemId(stack.getItem());
         String path = itemId.getPath().toLowerCase(Locale.ROOT);
         String prefix = ItemCooldownManagerConfig.COMMON_CONFIG.luckPermsMetaPrefix.get();
         String overrideValue = metaSource.meta(player, prefix + path);
@@ -87,13 +97,17 @@ public final class CooldownManager {
         return Math.max(0, seconds);
     }
 
-    public void setCooldown(ResourceLocation itemId, int seconds) {
-        cooldowns.put(itemId, Math.max(0, seconds));
+    public Integer getCooldownExact(String itemKey) {
+        return cooldowns.get(itemKey);
+    }
+
+    public void setCooldown(String itemKey, int seconds) {
+        cooldowns.put(itemKey, Math.max(0, seconds));
         save();
     }
 
-    public boolean removeCooldown(ResourceLocation itemId) {
-        Integer removed = cooldowns.remove(itemId);
+    public boolean removeCooldown(String itemKey) {
+        Integer removed = cooldowns.remove(itemKey);
         if (removed != null) {
             save();
             return true;
@@ -108,7 +122,7 @@ public final class CooldownManager {
 
     private void save() {
         List<String> serialized = cooldowns.entrySet().stream()
-                .sorted(Comparator.comparing(entry -> entry.getKey().toString()))
+                .sorted(Map.Entry.comparingByKey())
                 .map(entry -> entry.getKey() + "=" + entry.getValue())
                 .toList();
 
@@ -116,18 +130,47 @@ public final class CooldownManager {
         ItemCooldownManagerConfig.COMMON_CONFIG.itemCooldowns.save();
     }
 
-    public Map<ResourceLocation, Integer> snapshot() {
+    public Map<String, Integer> snapshot() {
         return new LinkedHashMap<>(cooldowns);
     }
 
-    public static ResourceLocation normalizeItem(String rawItemId) {
-        if (rawItemId == null || rawItemId.isBlank()) return null;
+    public static String normalizeItemKey(String rawItem) {
+        ItemStack stack = parseItemStack(rawItem);
+        if (stack.isEmpty()) return null;
+        return itemKey(stack);
+    }
 
-        String normalized = rawItemId.trim().toLowerCase(Locale.ROOT);
-        if (!normalized.contains(":")) {
-            normalized = "minecraft:" + normalized;
+    public static ItemStack parseItemStack(String rawItem) {
+        if (rawItem == null || rawItem.isBlank()) return ItemStack.EMPTY;
+
+        ItemStack decoded = ItemDecoder.stringToItemStack(normalizeItemInput(rawItem));
+        if (decoded.isEmpty()) return ItemStack.EMPTY;
+        return decoded.copyWithCount(1);
+    }
+
+    private static String normalizeItemInput(String rawItem) {
+        String input = rawItem.trim();
+        if (input.isEmpty() || input.startsWith("{")) {
+            return input;
         }
-        return ResourceLocation.tryParse(normalized);
+
+        int bracket = input.indexOf('[');
+        String itemPart = bracket < 0 ? input : input.substring(0, bracket);
+        if (itemPart.contains(":")) {
+            return input;
+        }
+
+        String suffix = bracket < 0 ? "" : input.substring(bracket);
+        return "minecraft:" + itemPart + suffix;
+    }
+
+    public static String itemKey(ItemStack stack) {
+        if (stack.isEmpty()) return itemKey(Items.AIR);
+        return ItemDecoder.serialize(stack.copyWithCount(1));
+    }
+
+    public static String itemKey(Item item) {
+        return ItemDecoder.serialize(item);
     }
 
     private static Integer parseSeconds(String rawSeconds) {
@@ -156,4 +199,6 @@ public final class CooldownManager {
     public static ResourceLocation itemId(Item item) {
         return BuiltInRegistries.ITEM.getKey(item);
     }
+
+    public record CooldownRule(String key, int seconds) {}
 }

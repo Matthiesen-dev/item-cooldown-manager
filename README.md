@@ -8,7 +8,7 @@ Server-side multi-loader (Fabric + NeoForge) mod for managing configurable item 
 
 ## Features
 
-- Config-backed cooldowns (`common.toml`) in `namespace:item=seconds` format
+- Config-backed cooldowns (`common.toml`) in `item_definition=seconds` format (supports item components/NBT)
 - LuckPerms meta integration for per-player overrides and multipliers
 - In-game server GUI for browsing, adding, removing, and editing cooldown entries
 - Commands:
