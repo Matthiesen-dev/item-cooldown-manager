@@ -34,7 +34,7 @@ public final class CooldownEventHandlers {
         if (event.player().getCooldowns().isOnCooldown(item)) {
             Component message = ModMessages.parse(
                     ItemCooldownManagerConfig.MESSAGES_CONFIG.onCooldown.get(),
-                    Map.of("item", itemId.toString())
+                    Map.of("%item%", itemId.toString())
             );
             event.player().displayClientMessage(message, true);
             return InteractionResult.FAIL;

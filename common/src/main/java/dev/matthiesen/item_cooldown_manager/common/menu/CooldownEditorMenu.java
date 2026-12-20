@@ -96,7 +96,7 @@ public final class CooldownEditorMenu {
                     CooldownManager.INSTANCE.removeCooldown(itemId);
                     action.getPlayer().sendSystemMessage(ModMessages.parse(
                             ItemCooldownManagerConfig.MESSAGES_CONFIG.guiRemoved.get(),
-                            Map.of("item", itemId.toString())
+                            Map.of("%item%", itemId.toString())
                     ));
                     new CooldownListMenu(action.getPlayer()).open();
                 })

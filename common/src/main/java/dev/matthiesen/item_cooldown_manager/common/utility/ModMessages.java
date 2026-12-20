@@ -14,12 +14,7 @@ public final class ModMessages {
     }
 
     public static Component parse(String message, Map<String, String> placeholders) {
-        String resolved = message;
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            resolved = resolved.replace("%" + entry.getKey() + "%", entry.getValue());
-        }
-
         TextParser parser = ItemCooldownManagerConfig.COMMON_CONFIG.textParser.get().get();
-        return parser == null ? Component.literal(resolved) : parser.parse(resolved);
+        return parser == null ? Component.literal(message) : parser.parse(message, placeholders);
     }
 }

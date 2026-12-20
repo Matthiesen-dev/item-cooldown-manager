@@ -46,7 +46,7 @@ public final class SetCooldownsCmd implements CoreCommand {
         String itemRaw = StringArgumentType.getString(context, "item");
         ResourceLocation itemId = CooldownManager.normalizeItem(itemRaw);
         if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
-            sendFailure(context.getSource(), ItemCooldownManagerConfig.MESSAGES_CONFIG.badItem.get(), Map.of("item", itemRaw));
+            sendFailure(context.getSource(), ItemCooldownManagerConfig.MESSAGES_CONFIG.badItem.get(), Map.of("%item%", itemRaw));
             return 0;
         }
 
@@ -54,7 +54,7 @@ public final class SetCooldownsCmd implements CoreCommand {
         CooldownManager.INSTANCE.setCooldown(itemId, seconds);
         context.getSource().sendSystemMessage(ModMessages.parse(
                 ItemCooldownManagerConfig.MESSAGES_CONFIG.setSuccess.get(),
-                Map.of("item", itemId.toString(), "seconds", String.valueOf(seconds))
+                Map.of("%item%", itemId.toString(), "%seconds%", String.valueOf(seconds))
         ));
         return 1;
     }

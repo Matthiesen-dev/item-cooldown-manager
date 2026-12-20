@@ -53,7 +53,7 @@ public final class ResetCooldownsCmd implements CoreCommand {
 
         ResourceLocation itemId = CooldownManager.normalizeItem(itemRaw);
         if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
-            sendFailure(context.getSource(), ItemCooldownManagerConfig.MESSAGES_CONFIG.badItem.get(), Map.of("item", itemRaw));
+            sendFailure(context.getSource(), ItemCooldownManagerConfig.MESSAGES_CONFIG.badItem.get(), Map.of("%item%", itemRaw));
             return 0;
         }
 
@@ -61,14 +61,14 @@ public final class ResetCooldownsCmd implements CoreCommand {
         if (!removed) {
             context.getSource().sendSystemMessage(ModMessages.parse(
                     ItemCooldownManagerConfig.MESSAGES_CONFIG.getNone.get(),
-                    Map.of("item", itemId.toString())
+                    Map.of("%item%", itemId.toString())
             ));
             return 1;
         }
 
         context.getSource().sendSystemMessage(ModMessages.parse(
                 ItemCooldownManagerConfig.MESSAGES_CONFIG.resetOne.get(),
-                Map.of("item", itemId.toString())
+                Map.of("%item%", itemId.toString())
         ));
         return 1;
     }

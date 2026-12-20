@@ -3,6 +3,7 @@ package dev.matthiesen.item_cooldown_manager.common.cooldown;
 import dev.matthiesen.item_cooldown_manager.common.ItemCooldownManagerCommon;
 import dev.matthiesen.item_cooldown_manager.common.config.ItemCooldownManagerConfig;
 import dev.matthiesen.item_cooldown_manager.common.lp.MetaSource;
+import dev.matthiesen.matthiesen_core.common.utility.item.ItemDecoder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +28,10 @@ public final class CooldownManager {
     public void initialize() {
         metaSource = ItemCooldownManagerCommon.INSTANCE.luckPerms();
         reload();
+    }
+
+    public void test() {
+        Item diamondSwordItem = ItemDecoder.stringToItem("minecraft:diamond_sword[minecraft:damage=5,minecraft:unbreakable={}]");
     }
 
     public void reload() {
