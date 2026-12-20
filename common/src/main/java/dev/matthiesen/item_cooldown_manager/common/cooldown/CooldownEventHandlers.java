@@ -34,7 +34,9 @@ public final class CooldownEventHandlers {
                     ItemCooldownManagerConfig.MESSAGES_CONFIG.onCooldown.get(),
                     Map.of("%item%", cooldownRule.key())
             );
-            event.player().displayClientMessage(message, true);
+            if (ItemCooldownManagerConfig.COMMON_CONFIG.showActionBarMessages.getAsBoolean()) {
+                event.player().displayClientMessage(message, true);
+            }
             return InteractionResult.FAIL;
         }
 

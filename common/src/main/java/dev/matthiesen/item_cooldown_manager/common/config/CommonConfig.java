@@ -10,6 +10,7 @@ public final class CommonConfig {
     public ModConfigSpec.ConfigValue<String> luckPermsMetaPrefix;
     public ModConfigSpec.ConfigValue<String> luckPermsMultiplierMetaKey;
     public ModConfigSpec.EnumValue<BuiltInTextParsers> textParser;
+    public ModConfigSpec.BooleanValue showActionBarMessages;
 
     public CommonConfig(ModConfigSpec.Builder builder) {
         builder.comment("Common server-side settings for item cooldown behavior.")
@@ -40,6 +41,8 @@ public final class CommonConfig {
                 .define("luckPermsMultiplierMetaKey", "itemcooldowns.multiplier");
         textParser = builder.comment("Text parser used for command and actionbar messages.")
                 .defineEnum("textParser", BuiltInTextParsers.VANILLA);
+        showActionBarMessages = builder.comment("Whether to show action bar messages for cooldowns.")
+                .define("showActionBarMessages", true);
 
         builder.pop();
     }
