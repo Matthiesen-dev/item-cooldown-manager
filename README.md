@@ -26,7 +26,7 @@ Server-side multi-loader (Fabric + NeoForge) mod for managing configurable item 
 
 ## Docs
 
-Documentation for this mod can be found at [mods.matthiesen.dev](https://mods.matthiesen.dev/TODO/)
+Documentation for this mod can be found at [mods.matthiesen.dev](https://mods.matthiesen.dev/item-cooldown-manager/)
 
 ## Version Compatibility
 
@@ -40,7 +40,7 @@ This mod uses [FastStats](https://faststats.dev) to collect anonymous usage stat
 how this mod is being used and improve it over time. You can learn more about the data collected and how it is used by visiting
 [FastStats: Information](https://faststats.dev/info).
 
-You can also view the data collected by this mod on the [FastStats: TODO](https://faststats.dev/project/TODO) page.
+You can also view the data collected by this mod on the [FastStats: Item Cooldown Manager](https://faststats.dev/project/item-cooldown-manager) page.
 
 To opt out of this data collection, set the `enabled` property to `false` in the `<game_directory>/config/faststats/config.properties` file.
 
