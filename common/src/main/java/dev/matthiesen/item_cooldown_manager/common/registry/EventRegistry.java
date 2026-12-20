@@ -15,6 +15,8 @@ public final class EventRegistry {
         instance.createInfoLog("Registering events");
 
         PlatformEvents.PLAYER_USE_ITEM.subscribe(CooldownEventHandlers::onPlayerUseItem);
+        PlatformEvents.PLAYER_END_TICK.subscribe(CooldownEventHandlers::onPlayerEndTick);
+        PlatformEvents.PLAYER_LEAVE.subscribe(CooldownEventHandlers::onPlayerLeave);
         PlatformEvents.SERVER_STARTED.subscribe(event -> {
             instance.createInfoLog("Initializing CooldownManager");
             CooldownManager.INSTANCE.initialize();
