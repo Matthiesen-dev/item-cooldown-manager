@@ -37,7 +37,7 @@ public final class CooldownManager {
         for (String line : ItemCooldownManagerConfig.COMMON_CONFIG.itemCooldowns.get()) {
             if (line == null || line.isBlank()) continue;
 
-            int equalsIndex = line.indexOf('=');
+            int equalsIndex = line.lastIndexOf('=');
             if (equalsIndex < 0 || equalsIndex == line.length() - 1) {
                 ItemCooldownManagerCommon.INSTANCE.createWarnLog("Skipping invalid cooldown entry '" + line + "'. Expected format item_definition=seconds.");
                 continue;
