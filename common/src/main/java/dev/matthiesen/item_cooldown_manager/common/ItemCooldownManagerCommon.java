@@ -2,7 +2,6 @@ package dev.matthiesen.item_cooldown_manager.common;
 
 import dev.faststats.Token;
 import dev.matthiesen.item_cooldown_manager.common.config.ItemCooldownManagerConfig;
-import dev.matthiesen.item_cooldown_manager.common.cooldown.CooldownManager;
 import dev.matthiesen.item_cooldown_manager.common.lp.LuckPermsAdapter;
 import dev.matthiesen.item_cooldown_manager.common.lp.MetaSource;
 import dev.matthiesen.item_cooldown_manager.common.registry.CommandRegistry;
@@ -36,7 +35,6 @@ public final class ItemCooldownManagerCommon extends AbstractCommonMod {
 
         PermissionRegistry.init();
         CommandRegistry.init(this);
-        CooldownManager.INSTANCE.initialize();
         EventRegistry.init();
 
         createInfoLog("Initialized");
